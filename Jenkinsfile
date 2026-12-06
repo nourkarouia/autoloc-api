@@ -19,13 +19,13 @@ pipeline {
             }
         }
 
-        stage('SonarQube') {
-            steps {
-                withSonarQubeEnv('SonarQube') {
-                    sh 'mvn clean verify sonar:sonar -DskipTests -Dsonar.projectKey=autoloc-api -Dsonar.projectName=autoloc-api'
-                }
-            }
+       stage('SonarQube') {
+    steps {
+        withSonarQubeEnv('SonarQube') {
+            sh 'mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar -DskipTests -Dsonar.projectKey=autoloc-api -Dsonar.projectName=autoloc-api'
         }
+    }
+}
 
         stage('Quality Gate') {
             steps {
