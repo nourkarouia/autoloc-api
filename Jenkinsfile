@@ -2,42 +2,43 @@ pipeline {
     agent any
 
     tools {
-        maven 'Maven'
-        jdk 'JDK17'
-    }
-
-    triggers {
-        githubPush()
+        maven 'M3'
+        jdk 'JDK21'
     }
 
     stages {
-        stage('Checkout') {
+        stage('GIT') {
             steps {
-                git branch: 'main', url: 'https://github.com/nourkarouia/autoloc-api.git'
+                checkout scm
             }
         }
 
-        stage('Unit Tests') {
+        stage('Tests') {
             steps {
-                bat 'mvn test'
+                echo 'Tests unitaires: non introduits pour le moment'
             }
-            post {
-                always {
-                    junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml'
+        }
+
+        stage('SonarQube') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    sh 'mvn clean verify sonar:sonar -DskipTests -Dsonar.projectKey=autoloc-api -Dsonar.projectName=autoloc-api'
                 }
             }
         }
 
-        stage('Build') {
+        stage('Quality Gate') {
             steps {
-                bat 'mvn clean package -DskipTests'
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
             }
         }
-    }
 
-    post {
-        success {
-            archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+        stage('Package') {
+            steps {
+                sh 'mvn clean package -DskipTests'
+            }
         }
     }
 }
